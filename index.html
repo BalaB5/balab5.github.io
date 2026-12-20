@@ -8,28 +8,28 @@
   <meta name="description" content="Flutter and Dart developer with 3+ years of experience building production Android and iOS apps, REST API integrations, and real-time WebSocket features.">
   <meta name="keywords" content="R. Balamurugan, Flutter developer, Dart, Android, iOS, REST APIs, WebSockets, FastAPI, portfolio">
 
+  <link rel="icon" type="image/png" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" href="assets/img/favicon.png">
+
 
   <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
   <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
   <link href="assets/css/style.css" rel="stylesheet">
-  <link id="dark-theme-style" href="assets/css/dark-theme.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js"></script>
-  <script>
-    const currentTheme = localStorage.getItem('theme');
-    if (currentTheme === 'dark') {
-      // keep dark theme enabled (default state)
-    } else {
-      document.getElementById('dark-theme-style').setAttribute('disabled', 'true');
-      if (!currentTheme) {
-        localStorage.setItem('theme', 'light');
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/"
       }
     }
   </script>
 </head>
 
 <body>
+
+  <canvas id="three-canvas" aria-hidden="true"></canvas>
 
   <!-- ===== HEADER ===== -->
   <header id="header">
@@ -43,11 +43,6 @@
           <li><a class="scrollto" href="#experience">Experience</a></li>
           <li><a class="scrollto" href="#education">Education</a></li>
           <li><a class="scrollto" href="#contact">Contact</a></li>
-          <li>
-            <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle theme">
-              <i class="bi bi-sun-fill theme-icon"></i>
-            </button>
-          </li>
         </ul>
         <button class="mobile-nav-toggle bi bi-list" aria-label="Toggle menu"></button>
       </nav>
@@ -56,7 +51,6 @@
 
   <!-- ===== HERO ===== -->
   <section id="hero" class="hero">
-    <canvas id="three-canvas"></canvas>
     <div class="overlay-itro"></div>
     <div class="hero-content">
       <div class="hero-badge">
@@ -64,14 +58,15 @@
         Available for opportunities
       </div>
       <h1 class="hero-title">
-        I'm <span class="gradient-text">R. Balamurugan</span>
+        R. <span class="gradient-text">Balamurugan</span>
       </h1>
       <p class="hero-subtitle">
-        <span class="typed" data-typed-items="Flutter Developer, Dart Developer, Cross-Platform Mobile Developer, Android &amp; iOS Developer"></span>
+        <span class="typed" data-typed-items="Flutter &amp; Dart Developer, Cross-Platform Mobile Developer, Android &amp; iOS Developer"></span>
       </p>
+      <p class="hero-subtitle">I build dependable mobile applications across data, APIs and real-time experiences.</p>
       <div class="hero-cta">
-        <a href="#works" class="btn btn-primary scrollto">View Projects <i class="bi bi-arrow-right"></i></a>
-        <a href="#contact" class="btn btn-outline scrollto">Get In Touch <i class="bi bi-chat-dots"></i></a>
+        <a href="#works" class="btn btn-primary scrollto">Scroll to the work <i class="bi bi-arrow-right"></i></a>
+        <a href="#contact" class="btn btn-outline scrollto">Get in touch <i class="bi bi-arrow-right"></i></a>
       </div>
     </div>
   </section>
@@ -650,29 +645,11 @@
 
   <!-- Main JS -->
   <script src="assets/js/main.js"></script>
-  <script src="assets/js/three-scene.js"></script>
+  <script type="module" src="assets/js/three-scene.js"></script>
 
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
     document.addEventListener('DOMContentLoaded', () => {
-      const themeToggleBtn = document.getElementById('theme-toggle');
-      const darkThemeLink = document.getElementById('dark-theme-style');
-      const icon = themeToggleBtn.querySelector('i');
-      if (localStorage.getItem('theme') === 'light') {
-        icon.classList.replace('bi-sun-fill', 'bi-moon-stars-fill');
-      }
-      themeToggleBtn.addEventListener('click', () => {
-        const isDisabled = darkThemeLink.hasAttribute('disabled');
-        if (isDisabled) {
-          darkThemeLink.removeAttribute('disabled');
-          localStorage.setItem('theme', 'dark');
-          icon.classList.replace('bi-moon-stars-fill', 'bi-sun-fill');
-        } else {
-          darkThemeLink.setAttribute('disabled', 'true');
-          localStorage.setItem('theme', 'light');
-          icon.classList.replace('bi-sun-fill', 'bi-moon-stars-fill');
-        }
-      });
       const revealElements = document.querySelectorAll('.reveal');
       const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
@@ -680,6 +657,40 @@
         });
       }, { threshold: 0.1 });
       revealElements.forEach(el => observer.observe(el));
+
+      const updateScroll = () => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const progress = max > 0 ? window.scrollY / max : 0;
+        document.body.style.setProperty('--scroll-progress', progress.toFixed(4));
+        document.body.classList.toggle('is-scrolled', window.scrollY > 80);
+        document.getElementById('header').classList.toggle('header-scrolled', window.scrollY > 80);
+      };
+      updateScroll();
+      window.addEventListener('scroll', updateScroll, { passive: true });
+
+      if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('.section-title').forEach((title) => {
+          const text = title.textContent;
+          title.setAttribute('aria-label', text);
+          title.innerHTML = [...text].map((char, i) =>
+            char === ' ' ? ' ' : `<span style="display:inline-block" aria-hidden="true">${char}</span>`
+          ).join('');
+          const titleObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (!entry.isIntersecting) return;
+              gsap.from(title.querySelectorAll('span'), {
+                y: 24,
+                opacity: 0,
+                duration: .55,
+                stagger: .02,
+                ease: 'power4.out'
+              });
+              titleObserver.disconnect();
+            });
+          }, { threshold: .5 });
+          titleObserver.observe(title);
+          });
+      }
     });
   </script>
 
