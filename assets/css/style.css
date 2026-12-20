@@ -417,24 +417,11 @@ a:hover {
 
 .about-grid {
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: 1fr;
   gap: 48px;
   align-items: start;
 }
 
-.about-image-wrapper {
-  position: sticky;
-  top: 120px;
-}
-
-.about-image {
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: var(--radius);
-  object-fit: cover;
-  border: 3px solid var(--border);
-  box-shadow: var(--shadow-md);
-}
 
 .about-content h3 {
   font-size: 1.5rem;
@@ -1363,11 +1350,6 @@ a:hover {
     gap: 32px;
   }
 
-  .about-image-wrapper {
-    position: static;
-    max-width: 240px;
-    margin: 0 auto;
-  }
 
   .about-info-grid {
     grid-template-columns: 1fr;
