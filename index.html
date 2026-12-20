@@ -16,6 +16,10 @@
   <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
   <link href="assets/css/style.css" rel="stylesheet">
 
+  <script>
+    document.documentElement.dataset.intro =
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'skip' : 'play';
+  </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
   <script type="importmap">
     {
@@ -28,6 +32,18 @@
 </head>
 
 <body>
+
+  <div id="cosmic-intro" aria-hidden="true">
+    <canvas id="cosmic-canvas"></canvas>
+    <div class="cosmic-vignette"></div>
+    <div class="cosmic-core"></div>
+    <div class="cosmic-shockwave cosmic-shockwave-one"></div>
+    <div class="cosmic-shockwave cosmic-shockwave-two"></div>
+    <div class="cosmic-title">
+      <span class="cosmic-title-name">BALAMURUGAN R</span>
+      <span class="cosmic-title-subtitle">Software Developer <i></i> Flutter &amp; Cross-Platform Apps</span>
+    </div>
+  </div>
 
   <canvas id="three-canvas" aria-hidden="true"></canvas>
 
@@ -622,7 +638,7 @@
 
   <!-- Main JS -->
   <script src="assets/js/main.js"></script>
-  <script type="module" src="assets/js/three-scene.js"></script>
+  <script type="module" src="assets/js/cosmic-intro-loader.js"></script>
 
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();

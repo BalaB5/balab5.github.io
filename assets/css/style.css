@@ -1405,6 +1405,190 @@ body {
   }
 }
 
+/* A brief, independent opening overlay; the portfolio beneath it stays mounted and usable. */
+#cosmic-intro {
+  position: fixed;
+  z-index: 3000;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  background: #02030a;
+  color: #f7f8ff;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 650ms ease, visibility 650ms ease;
+}
+
+html[data-intro="skip"] #cosmic-intro,
+#cosmic-intro.is-complete {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#cosmic-canvas,
+.cosmic-vignette {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#cosmic-canvas {
+  z-index: -2;
+  display: block;
+  pointer-events: none;
+}
+
+.cosmic-vignette {
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 20%, rgba(3, 4, 14, .12) 58%, rgba(2, 3, 10, .82) 100%),
+    linear-gradient(180deg, rgba(2, 3, 10, .1), transparent 34%, rgba(2, 3, 10, .48));
+}
+
+.cosmic-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 12px 4px rgba(255, 255, 255, .9), 0 0 48px 16px rgba(103, 163, 255, .8);
+  transform: translate(-50%, -50%);
+  opacity: .95;
+}
+
+.cosmic-shockwave {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(30vw, 36vh);
+  aspect-ratio: 1;
+  border: 1px solid rgba(168, 209, 255, .8);
+  border-radius: 50%;
+  box-shadow: 0 0 24px rgba(80, 146, 255, .34), inset 0 0 22px rgba(117, 80, 255, .2);
+  transform: translate(-50%, -50%) scale(.02);
+  opacity: 0;
+}
+
+.cosmic-shockwave-two {
+  border-color: rgba(209, 180, 255, .68);
+  box-shadow: 0 0 26px rgba(150, 100, 255, .3), inset 0 0 18px rgba(57, 214, 255, .12);
+}
+
+.cosmic-title {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(12px);
+  text-shadow: 0 0 26px rgba(94, 143, 255, .45);
+}
+
+.cosmic-title-name {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: clamp(32px, 6vw, 76px);
+  line-height: 1;
+  letter-spacing: .08em;
+}
+
+.cosmic-title-subtitle {
+  color: rgba(231, 236, 255, .82);
+  font-size: clamp(11px, 1.2vw, 15px);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.cosmic-title-subtitle i {
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 9px 3px;
+  border-radius: 50%;
+  background: #81dfff;
+  box-shadow: 0 0 8px #81dfff;
+}
+
+@media (max-width: 600px) {
+  .cosmic-title {
+    gap: 10px;
+    padding-inline: 16px;
+  }
+
+  .cosmic-title-name {
+    font-size: clamp(30px, 9vw, 48px);
+    letter-spacing: .045em;
+  }
+
+  .cosmic-title-subtitle {
+    font-size: 10px;
+    letter-spacing: .08em;
+  }
+}
+
+#cosmic-intro.is-fallback::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: radial-gradient(circle at center, rgba(89, 130, 255, .22), transparent 3%, transparent 30%);
+  animation: cosmic-fallback-flash 4.2s ease-out both;
+}
+
+#cosmic-intro.is-fallback .cosmic-core {
+  animation: cosmic-fallback-core 4.2s ease-out both;
+}
+
+#cosmic-intro.is-fallback .cosmic-shockwave {
+  animation: cosmic-fallback-wave 3.2s ease-out 1s both;
+}
+
+#cosmic-intro.is-fallback .cosmic-shockwave-two {
+  animation-delay: 1.35s;
+}
+
+#cosmic-intro.is-fallback .cosmic-title {
+  animation: cosmic-fallback-title 4.2s ease-out both;
+}
+
+@keyframes cosmic-fallback-flash {
+  0%, 28% { opacity: 0; }
+  42% { opacity: 1; }
+  100% { opacity: .16; }
+}
+
+@keyframes cosmic-fallback-core {
+  0% { opacity: .15; transform: translate(-50%, -50%) scale(.5); }
+  36% { opacity: 1; transform: translate(-50%, -50%) scale(1.7); }
+  56% { opacity: .9; transform: translate(-50%, -50%) scale(18); }
+  75%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+}
+
+@keyframes cosmic-fallback-wave {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.02); }
+  14% { opacity: .7; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(20); }
+}
+
+@keyframes cosmic-fallback-title {
+  0%, 64% { opacity: 0; transform: translateY(12px); }
+  78%, 90% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cosmic-intro {
+    display: none;
+  }
+}
+
 #contact.contact-links-only .section-header {
   text-align: center;
 }
