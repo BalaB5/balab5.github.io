@@ -46,6 +46,14 @@
   </div>
 
   <canvas id="three-canvas" aria-hidden="true"></canvas>
+  <aside id="space-discovery" class="space-discovery" role="status" aria-live="polite" hidden>
+    <button class="space-discovery-close" type="button" data-space-close aria-label="Close planet details">
+      <i class="bi bi-x-lg"></i>
+    </button>
+    <span class="space-discovery-kicker">Celestial object</span>
+    <h2 data-space-title></h2>
+    <p data-space-description></p>
+  </aside>
 
   <!-- ===== HEADER ===== -->
   <header id="header">
@@ -629,6 +637,7 @@
   <footer id="footer">
     <div class="container">
       <p>&copy; <span id="year"></span> R. Balamurugan. Built with passion for mobile development.</p>
+      <!-- <p class="planet-texture-credit">Planet surface and ring maps by <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noreferrer">Solar System Scope</a> (WebP maps optimized); <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.</p> -->
     </div>
   </footer>
 
