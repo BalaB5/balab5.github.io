@@ -1335,6 +1335,12 @@ section,
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
@@ -1816,5 +1822,213 @@ body.space-hover {
     right: 16px;
     bottom: 16px;
     padding: 18px 20px 20px;
+  }
+}
+
+body {
+  min-width: 0;
+}
+
+.about-grid > *,
+.about-info-item,
+.about-info-item .value,
+.work-card,
+.focus-card,
+.edu-card,
+.timeline-content,
+.contact-info {
+  min-width: 0;
+}
+
+.about-info-item .value,
+#contact.contact-links-only .contact-item .text span:last-child {
+  overflow-wrap: anywhere;
+}
+
+.work-card:focus-within .work-overlay {
+  opacity: 1;
+}
+
+.space-fallback::after {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background:
+    radial-gradient(1px 1px at 8% 12%, rgba(210, 230, 255, .86) 50%, transparent 100%),
+    radial-gradient(1px 1px at 18% 72%, rgba(134, 212, 255, .72) 50%, transparent 100%),
+    radial-gradient(2px 2px at 28% 32%, rgba(255, 255, 255, .8) 50%, transparent 100%),
+    radial-gradient(1px 1px at 39% 86%, rgba(178, 160, 255, .74) 50%, transparent 100%),
+    radial-gradient(1px 1px at 48% 18%, rgba(255, 255, 255, .7) 50%, transparent 100%),
+    radial-gradient(2px 2px at 61% 58%, rgba(125, 210, 255, .78) 50%, transparent 100%),
+    radial-gradient(1px 1px at 72% 24%, rgba(255, 255, 255, .84) 50%, transparent 100%),
+    radial-gradient(1px 1px at 81% 82%, rgba(186, 150, 255, .7) 50%, transparent 100%),
+    radial-gradient(2px 2px at 92% 43%, rgba(210, 230, 255, .72) 50%, transparent 100%),
+    radial-gradient(ellipse at 68% 46%, rgba(45, 70, 139, .2), transparent 38%),
+    #02040b;
+}
+
+.space-fallback #three-canvas {
+  display: none;
+}
+
+@media (min-width: 721px) and (max-width: 991px) {
+  :root {
+    --gutter: clamp(24px, 4vw, 36px);
+    --section-pad: clamp(56px, 8vw, 80px);
+  }
+
+  .profile-focus-grid,
+  .works-grid,
+  .edu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .work-card {
+    min-height: 0;
+  }
+
+  .work-image {
+    height: clamp(170px, 24vw, 210px);
+  }
+
+  .focus-card,
+  .edu-card {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --gutter: clamp(20px, 5vw, 32px);
+    --section-pad: clamp(52px, 13vw, 68px);
+  }
+
+  .hero {
+    min-height: 100svh;
+  }
+
+  .hero-content {
+    min-height: 100svh;
+    justify-content: flex-start;
+    padding: max(12rem, 34svh) var(--gutter) 56px;
+  }
+
+  .hero .overlay-itro {
+    background:
+      linear-gradient(90deg, rgba(2, 4, 11, .96) 0%, rgba(3, 8, 21, .78) 56%, rgba(3, 8, 21, .28) 100%),
+      linear-gradient(0deg, rgba(2, 4, 11, .7) 0%, transparent 54%);
+  }
+
+  .hero-title {
+    max-width: 100%;
+    font-size: clamp(44px, 14vw, 72px);
+    line-height: .9;
+    overflow-wrap: normal;
+  }
+
+  .hero-subtitle {
+    max-width: 34ch;
+    font-size: clamp(16px, 4.2vw, 18px);
+  }
+
+  .hero-badge {
+    margin-bottom: 20px;
+    font-size: 11px;
+  }
+
+  .hero-cta {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+  }
+
+  .hero-cta .btn {
+    min-height: 48px;
+  }
+
+  .section-title {
+    max-width: 100%;
+    font-size: clamp(38px, 10vw, 56px);
+  }
+
+  .section-desc {
+    font-size: 15px;
+  }
+
+  .profile-focus-grid,
+  .works-grid,
+  .edu-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .work-card {
+    min-height: 0;
+  }
+
+  .work-image {
+    height: clamp(180px, 54vw, 220px);
+  }
+
+  .work-body {
+    padding: 18px;
+  }
+
+  .work-body h3 {
+    font-size: 24px;
+  }
+
+  .about-info-item {
+    grid-template-columns: 74px minmax(0, 1fr);
+  }
+
+  .cosmic-title {
+    padding-inline: 12px;
+  }
+}
+
+@media (hover: none) {
+  .work-overlay {
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 12px;
+    background: linear-gradient(transparent 25%, rgba(2, 4, 11, .78));
+    opacity: 1;
+  }
+
+  .work-card:hover,
+  .focus-card:hover,
+  .edu-card:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-cta {
+    align-items: stretch;
+  }
+
+  .hero-cta .btn {
+    justify-content: flex-start;
+  }
+
+  .work-overlay {
+    padding: 10px;
+  }
+}
+
+@media (max-width: 720px) and (max-height: 640px) {
+  .hero-content {
+    padding-top: max(9rem, 26svh);
+    padding-bottom: 32px;
+  }
+
+  .hero-badge {
+    margin-bottom: 16px;
+  }
+
+  .hero-cta {
+    margin-top: 14px;
   }
 }

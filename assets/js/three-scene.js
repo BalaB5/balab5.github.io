@@ -5,10 +5,12 @@ if (!canvas) throw new Error('The space scene needs #three-canvas in the page.')
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const phoneQuery = window.matchMedia('(max-width: 720px)');
+const tabletQuery = window.matchMedia('(max-width: 991px)');
 const deviceLimited = (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
   (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4);
 let phone = phoneQuery.matches;
-let lowEnd = phone || deviceLimited;
+let tablet = tabletQuery.matches;
+let lowEnd = tablet || deviceLimited;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#02040b');
 scene.fog = new THREE.Fog('#02040b', 64, 150);
@@ -22,7 +24,7 @@ try {
     alpha: false,
     powerPreference: lowEnd ? 'low-power' : 'high-performance',
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowEnd ? 1.15 : 1.6));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 1 : lowEnd ? 1.15 : 1.6));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
@@ -30,6 +32,7 @@ try {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 } catch (error) {
   canvas.hidden = true;
+  document.body.classList.add('space-fallback');
   console.error('WebGL is unavailable; the portfolio remains usable without the 3D space scene.', error);
 }
 
@@ -155,14 +158,22 @@ function resize() {
   width = window.innerWidth;
   height = window.innerHeight;
   phone = phoneQuery.matches;
-  lowEnd = phone || deviceLimited;
+  tablet = tabletQuery.matches;
+  lowEnd = tablet || deviceLimited;
   if (!renderer) return;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowEnd ? 1.15 : 1.6));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 1 : lowEnd ? 1.15 : 1.6));
   renderer.setSize(width, height, false);
   camera.aspect = width / Math.max(1, height);
   camera.updateProjectionMatrix();
+  syncMobilePlanets();
   measureAnchors();
   renderOnce();
+}
+
+function syncMobilePlanets() {
+  ['Mars', 'Jupiter'].forEach((name) => {
+    if (planetGroups[name]) planetGroups[name].visible = !phone;
+  });
 }
 
 function updateCameraGoal() {
@@ -403,7 +414,7 @@ function createPlanet({
 }) {
   const group = new THREE.Group();
   group.position.set(...position);
-  const geometry = new THREE.SphereGeometry(radius, lowEnd ? 48 : 96, lowEnd ? 32 : 64);
+  const geometry = new THREE.SphereGeometry(radius, phone ? 32 : lowEnd ? 48 : 96, phone ? 24 : lowEnd ? 32 : 64);
   const roughness = {
     Earth: .64, Moon: .96, Mars: .92, Saturn: .86, Jupiter: .78, Sun: .3,
   }[name] ?? .82;
@@ -437,7 +448,7 @@ function createPlanet({
   let clouds = null;
   if (cloudLayer) {
     clouds = new THREE.Mesh(
-      new THREE.SphereGeometry(radius * 1.012, lowEnd ? 32 : 48, lowEnd ? 24 : 32),
+      new THREE.SphereGeometry(radius * 1.012, phone ? 24 : lowEnd ? 32 : 48, phone ? 16 : lowEnd ? 24 : 32),
       new THREE.MeshStandardMaterial({
         map: cloudLayer,
         transparent: true,
@@ -493,14 +504,14 @@ function addNebulae() {
     makeNebulaTexture('#993ee8', '#158dcb', 82),
     makeNebulaTexture('#df4b8c', '#294bd1', 123),
     makeNebulaTexture('#3b55dc', '#3ee2ed', 164),
-  ];
+  ].slice(0, phone ? 2 : 4);
   const placements = [
     { p: [-5, 7, 1], s: [26, 16], r: -.35 },
     { p: [4, 9, -10], s: [24, 14], r: .4 },
     { p: [17, 7, -13], s: [22, 13], r: -.3 },
     { p: [-4, 7, 17], s: [22, 14], r: .5 },
   ];
-  placements.forEach(({ p, s, r }, index) => {
+  placements.slice(0, phone ? 2 : placements.length).forEach(({ p, s, r }, index) => {
     const material = new THREE.MeshBasicMaterial({
       map: maps[index], transparent: true, opacity: .52, depthWrite: false,
       blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
@@ -515,7 +526,7 @@ function addNebulae() {
 }
 
 function addStarField() {
-  const count = lowEnd ? 4200 : 11000;
+  const count = phone ? 1800 : lowEnd ? 4200 : 11000;
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
@@ -578,7 +589,7 @@ function addStarField() {
 }
 
 function addGalaxy() {
-  const count = lowEnd ? 1200 : 3000;
+  const count = phone ? 500 : lowEnd ? 1200 : 3000;
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
@@ -780,9 +791,10 @@ function addSun() {
   scene.add(light);
   const flareGroup = new THREE.Group();
   flareGroup.position.copy(sun.group.position);
-  for (let i = 0; i < 5; i++) {
+  const flareCount = phone ? 3 : 5;
+  for (let i = 0; i < flareCount; i++) {
     const points = [];
-    const angle = (i / 5) * Math.PI * 2;
+    const angle = (i / flareCount) * Math.PI * 2;
     for (let j = 0; j <= 32; j++) {
       const t = j / 32;
       const r = 2.1 + Math.sin(t * Math.PI) * (.25 + .2 * Math.sin(i * 3 + t * 9));
@@ -971,7 +983,7 @@ function makeAsteroidGeometry(seed, flattening) {
 }
 
 function addAsteroids() {
-  const count = lowEnd ? 52 : 144;
+  const count = phone ? 18 : lowEnd ? 52 : 144;
   const material = new THREE.MeshStandardMaterial({
     map: makeRockTexture(), color: '#c0c5ca',
     metalness: .01, roughness: .96, flatShading: true, bumpScale: .075,
@@ -1188,7 +1200,7 @@ function addComets() {
       [18, -5, 18], [9, -1, 12], [2, 5, 5], [-5, 8, -4], [-14, 4, -11],
     ].map(v3)),
   ];
-  const comets = paths.map((path, index) => {
+  const comets = paths.slice(0, phone ? 1 : paths.length).map((path, index) => {
     const head = new THREE.Mesh(
       new THREE.SphereGeometry(index === 0 ? .12 : .09, 16, 12),
       new THREE.MeshBasicMaterial({ color: index === 0 ? '#abedff' : '#d7c1ff' }),
@@ -1201,7 +1213,7 @@ function addComets() {
     glow.scale.set(1.7, 1.7, 1);
     head.add(glow);
     const tailGeometry = new THREE.BufferGeometry();
-    tailGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(42 * 3), 3));
+    tailGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array((phone ? 18 : 42) * 3), 3));
     const tailMaterial = new THREE.LineBasicMaterial({
       color: index === 0 ? '#69dfff' : '#b58aff', transparent: true, opacity: .56,
       blending: THREE.AdditiveBlending, depthWrite: false,
@@ -1214,7 +1226,7 @@ function addComets() {
 }
 
 function addMeteors() {
-  const count = 3;
+  const count = phone ? 1 : 3;
   const meteors = [];
   for (let i = 0; i < count; i++) {
     const geometry = new THREE.BufferGeometry();
@@ -1233,7 +1245,7 @@ function addMeteors() {
 }
 
 function addHologramDust() {
-  const count = lowEnd ? 380 : 900;
+  const count = phone ? 140 : lowEnd ? 380 : 900;
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const random = seeded(1752);
@@ -1319,7 +1331,7 @@ function bindPlanetInteraction() {
     pointer.x = (event.clientX / Math.max(1, width) - .5) * 2;
     pointer.y = (.5 - event.clientY / Math.max(1, height)) * 2;
     pointer.active = true;
-    if (reducedMotion.matches) return;
+    if (phone || event.pointerType === 'touch' || reducedMotion.matches) return;
     ndc.set(pointer.x, pointer.y);
     camera.updateMatrixWorld();
     raycaster.setFromCamera(ndc, camera);
@@ -1592,6 +1604,7 @@ function initializeSpace() {
   document.fonts?.ready.then(measureAnchors);
   window.addEventListener('resize', resize, { passive: true });
   phoneQuery.addEventListener('change', resize);
+  tabletQuery.addEventListener('change', resize);
   window.addEventListener('scroll', measureAnchors, { passive: true });
   window.addEventListener('scroll', () => {
     if (reducedMotion.matches) renderOnce();

@@ -29,6 +29,7 @@ function playFallback(intro) {
 
 function loadPortfolioScene() {
   return import('./three-scene.js').catch((error) => {
+    document.body.classList.add('space-fallback');
     console.error('The portfolio 3D background could not be loaded.', error);
   });
 }

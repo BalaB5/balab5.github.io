@@ -61,7 +61,7 @@ function galaxyPoint(armCount) {
 }
 
 function makeParticleField(phone) {
-  const count = phone ? 2400 : 5200;
+  const count = phone ? 1800 : 5200;
   const directions = new Float32Array(count * 3);
   const galaxies = new Float32Array(count * 3);
   const speeds = new Float32Array(count);
@@ -185,7 +185,7 @@ export function playCosmicIntro(intro) {
     throw new Error('WebGL is unavailable for the intro animation.', { cause: error });
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 1.15 : 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, phone ? 1 : 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const field = makeParticleField(phone);
